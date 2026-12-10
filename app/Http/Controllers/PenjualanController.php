@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\DetailPenjualan;
 use App\Models\Produk;
 use App\Models\SesiLive;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -215,6 +216,96 @@ class PenjualanController extends Controller
         $waktuTerakhir = $daftarDetail->max('created_at');
 
         return view('karyawan.penjualan.detail', [
+            'sesi' => $sesi,
+            'pencatat' => $user,
+            'tanggalLabel' => Carbon::parse($sesi->tanggal)->locale('id')->translatedFormat('d F Y'),
+            'waktuLabel' => ($waktuTerakhir ? $waktuTerakhir->format('H.i') : substr($sesi->jam_mulai, 0, 5)).' WITA',
+            'daftarDetail' => $daftarDetail,
+            'totalProduk' => (int) $daftarDetail->sum('jumlah_terjual'),
+            'totalNominal' => (float) $daftarDetail->sum('nominal_total'),
+        ]);
+    }
+
+    public function indexAdmin(Request $request): View
+    {
+        $periodeInput = (string) $request->query('periode', now()->format('Y-m'));
+        $periodeAktif = preg_match('/^\d{4}-\d{2}$/', $periodeInput) ? $periodeInput : now()->format('Y-m');
+        $karyawanDipilih = $request->filled('karyawan') ? $request->integer('karyawan') : null;
+
+        $bulanObjek = Carbon::createFromFormat('Y-m', $periodeAktif)->startOfMonth();
+        $awalPeriode = $bulanObjek->toDateString();
+        $akhirPeriode = $bulanObjek->copy()->endOfMonth()->toDateString();
+
+        $daftarDetail = DetailPenjualan::with(['sesiLive', 'user'])
+            ->whereHas('sesiLive', fn ($query) => $query->whereBetween('tanggal', [$awalPeriode, $akhirPeriode]))
+            ->when($karyawanDipilih, fn ($query) => $query->where('id_user', $karyawanDipilih))
+            ->orderByDesc('created_at')
+            ->get();
+
+        $daftarTransaksi = $daftarDetail
+            ->groupBy(fn (DetailPenjualan $item) => $item->id_sesi.'-'.$item->id_user)
+            ->map(function ($group) {
+                $pertama = $group->first();
+                $sesi = $pertama->sesiLive;
+                $user = $pertama->user;
+                $waktuTerakhir = $group->max('created_at');
+
+                return [
+                    'idSesi' => $sesi->id_sesi,
+                    'idUser' => $user->id_user,
+                    'namaKaryawan' => $user->nama,
+                    'urutanSesi' => $sesi->urutan_sesi,
+                    'tanggalRaw' => $sesi->tanggal,
+                    'tanggalSingkat' => Carbon::parse($sesi->tanggal)->format('d/m'),
+                    'totalItem' => (int) $group->sum('jumlah_terjual'),
+                    'totalNominal' => (float) $group->sum('nominal_total'),
+                    'sortTimestamp' => $waktuTerakhir?->timestamp ?? 0,
+                ];
+            })
+            ->sortByDesc(fn (array $item) => $item['tanggalRaw'].'-'.str_pad((string) $item['sortTimestamp'], 12, '0', STR_PAD_LEFT))
+            ->values();
+
+        $daftarKaryawan = User::where('role', 'karyawan')
+            ->orderBy('nama')
+            ->get();
+
+        $daftarPeriode = [];
+        for ($i = 0; $i < 12; $i++) {
+            $bulan = now()->startOfMonth()->subMonths($i);
+            $awal = $bulan->copy()->startOfMonth()->format('d');
+            $akhir = $bulan->copy()->endOfMonth()->format('d');
+            $daftarPeriode[$bulan->format('Y-m')] = $awal.'-'.$akhir.' '.$bulan->locale('id')->translatedFormat('M Y');
+        }
+        if (! isset($daftarPeriode[$periodeAktif])) {
+            $daftarPeriode[$periodeAktif] = $bulanObjek->copy()->startOfMonth()->format('d')
+                .'-'.$bulanObjek->copy()->endOfMonth()->format('d')
+                .' '.$bulanObjek->locale('id')->translatedFormat('M Y');
+        }
+
+        return view('admin.penjualan.index', [
+            'periodeAktif' => $periodeAktif,
+            'karyawanDipilih' => $karyawanDipilih,
+            'daftarKaryawan' => $daftarKaryawan,
+            'daftarPeriode' => $daftarPeriode,
+            'daftarTransaksi' => $daftarTransaksi,
+        ]);
+    }
+
+    public function detailAdmin(SesiLive $sesi, User $user): View
+    {
+        $daftarDetail = DetailPenjualan::with('produk')
+            ->where('id_sesi', $sesi->id_sesi)
+            ->where('id_user', $user->id_user)
+            ->orderBy('id_detail')
+            ->get();
+
+        if ($daftarDetail->isEmpty()) {
+            abort(404);
+        }
+
+        $waktuTerakhir = $daftarDetail->max('created_at');
+
+        return view('admin.penjualan.detail', [
             'sesi' => $sesi,
             'pencatat' => $user,
             'tanggalLabel' => Carbon::parse($sesi->tanggal)->locale('id')->translatedFormat('d F Y'),

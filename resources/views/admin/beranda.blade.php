@@ -77,7 +77,7 @@
         <section>
             <div class="mb-2.5 flex items-center justify-between">
                 <h3 class="text-sm font-bold text-slate-900">Aktivitas Terbaru</h3>
-                <a href="#" class="text-xs font-semibold text-navy hover:underline">Lihat Semua &rsaquo;</a>
+                <a href="{{ route('admin.penjualan') }}" class="text-xs font-semibold text-navy hover:underline">Lihat Semua &rsaquo;</a>
             </div>
 
             <div class="divide-y divide-slate-100 rounded-2xl border border-slate-200/80 bg-white shadow-xs">
