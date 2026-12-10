@@ -116,7 +116,7 @@
 
         {{-- Catatan Pasif (Tanpa Registrasi Publik sesuai PRD) --}}
         <div class="mt-8 border-t border-slate-200 pt-5 text-center">
-            <p class="text-xs text-slate-500">Akun dibuat oleh Admin</p>
+            <p class="text-xs text-slate-500">by @edmndthdr._</p>
         </div>
     </div>
 @endsection
