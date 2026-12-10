@@ -1,7 +1,10 @@
 <?php
 
+use App\Http\Controllers\AbsensiController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BerandaController;
+use App\Http\Controllers\PenjualanController;
+use App\Http\Controllers\SesiLiveController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
@@ -21,6 +24,18 @@ Route::middleware('auth')->group(function () {
 
     Route::prefix('karyawan')->name('karyawan.')->middleware('role:karyawan')->group(function () {
         Route::get('/beranda', [BerandaController::class, 'karyawan'])->name('beranda');
+
+        Route::get('/absensi', [AbsensiController::class, 'indexAbsensi'])->name('absensi');
+        Route::post('/absensi/masuk', [AbsensiController::class, 'checkIn'])->name('absensiMasuk');
+        Route::post('/absensi/pulang', [AbsensiController::class, 'checkOut'])->name('absensiPulang');
+
+        Route::get('/sesiLive', [SesiLiveController::class, 'indexKaryawan'])->name('sesiLive');
+
+        Route::get('/penjualan/create', [PenjualanController::class, 'createPenjualan'])->name('penjualanCreate');
+        Route::post('/penjualan', [PenjualanController::class, 'storePenjualan'])->name('penjualanStore');
+        Route::get('/penjualan/berhasil', [PenjualanController::class, 'berhasil'])->name('penjualanBerhasil');
+        Route::get('/penjualan/riwayat', [PenjualanController::class, 'riwayatPenjualan'])->name('penjualanRiwayat');
+        Route::get('/penjualan/detail/{sesi}', [PenjualanController::class, 'detailPenjualan'])->name('penjualanDetail');
     });
 
     Route::prefix('admin')->name('admin.')->middleware('role:admin')->group(function () {

@@ -83,7 +83,7 @@
                             </p>
                         </div>
                         <a
-                            href="#"
+                            href="{{ route('karyawan.penjualanCreate', ['sesi' => $sesiAktif->id_sesi]) }}"
                             class="inline-flex items-center gap-1.5 rounded-full bg-navy px-4 py-2 text-xs font-semibold text-white transition hover:bg-navyHover"
                         >
                             <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
