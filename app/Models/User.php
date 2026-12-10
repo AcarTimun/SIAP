@@ -45,4 +45,13 @@ class User extends Authenticatable
     {
         return $this->status === 'aktif';
     }
+
+    public function berandaRoute(): string
+    {
+        return match ($this->role) {
+            'admin' => 'admin.beranda',
+            'pemilik_usaha' => 'pemilik.beranda',
+            default => 'karyawan.beranda',
+        };
+    }
 }

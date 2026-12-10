@@ -39,7 +39,7 @@
         </div>
 
         {{-- Kartu Form Login --}}
-        <div class="rounded-2xl bg-soft-blue p-5 shadow-sm">
+        <div class="rounded-2xl bg-softBlue p-5 shadow-sm">
             @if ($errors->any())
                 <div
                     role="alert"
@@ -49,7 +49,7 @@
                 </div>
             @endif
 
-            <form method="POST" action="{{ route('login.proses') }}" class="space-y-3.5" novalidate>
+            <form method="POST" action="{{ route('loginProses') }}" class="space-y-3.5" novalidate>
                 @csrf
 
                 <div class="flex h-12 items-center gap-3 rounded-xl bg-white px-3.5 ring-1 ring-slate-200/80 transition focus-within:ring-2 focus-within:ring-navy">
@@ -70,14 +70,17 @@
                     >
                 </div>
 
-                <div class="flex h-12 items-center gap-3 rounded-xl bg-white px-3.5 ring-1 ring-slate-200/80 transition focus-within:ring-2 focus-within:ring-navy">
+                <div
+                    x-data="{ showPassword: false }"
+                    class="flex h-12 items-center gap-3 rounded-xl bg-white px-3.5 ring-1 ring-slate-200/80 transition focus-within:ring-2 focus-within:ring-navy"
+                >
                     <svg class="h-5 w-5 shrink-0 text-navy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 1 0-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H6.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z" />
                     </svg>
                     <input
                         id="password"
                         name="password"
-                        type="password"
+                        :type="showPassword ? 'text' : 'password'"
                         placeholder="Password"
                         autocomplete="current-password"
                         required
@@ -86,15 +89,16 @@
                     >
                     <button
                         type="button"
-                        id="toggle-password"
-                        aria-label="Tampilkan password"
-                        aria-pressed="false"
-                        class="shrink-0 p-1 text-navy/50 transition hover:text-navy focus:outline-none"
+                        id="togglePassword"
+                        @click="showPassword = !showPassword"
+                        :aria-pressed="showPassword.toString()"
+                        :aria-label="showPassword ? 'Sembunyikan password' : 'Tampilkan password'"
+                        class="shrink-0 cursor-pointer p-1 text-navy/50 transition hover:text-navy focus:outline-none"
                     >
-                        <svg id="icon-eye-off" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                        <svg x-show="!showPassword" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M3.98 8.223A10.477 10.477 0 0 0 1.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.451 10.451 0 0 1 12 4.5c4.756 0 8.773 3.162 10.065 7.498a10.522 10.522 0 0 1-4.293 5.774M6.228 6.228 3 3m3.228 3.228 3.65 3.65m7.894 7.894L21 21m-3.228-3.228-3.65-3.65m0 0a3 3 0 1 0-4.243-4.243m4.242 4.242L9.88 9.88" />
                         </svg>
-                        <svg id="icon-eye-on" class="hidden h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                        <svg x-show="showPassword" x-cloak class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 0 1 0-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178Z" />
                             <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
                         </svg>
@@ -103,7 +107,7 @@
 
                 <button
                     type="submit"
-                    class="mt-1 flex h-12 w-full cursor-pointer items-center justify-center rounded-xl bg-navy text-sm font-semibold text-white transition hover:bg-navy-hover active:scale-[0.99]"
+                    class="mt-1 flex h-12 w-full cursor-pointer items-center justify-center rounded-xl bg-navy text-sm font-semibold text-white transition hover:bg-navyHover active:scale-[0.99]"
                 >
                     Login
                 </button>
@@ -115,23 +119,4 @@
             <p class="text-xs text-slate-500">Akun dibuat oleh Admin</p>
         </div>
     </div>
-
-    <script>
-        (() => {
-            const btn = document.getElementById('toggle-password');
-            const input = document.getElementById('password');
-            const eyeOff = document.getElementById('icon-eye-off');
-            const eyeOn = document.getElementById('icon-eye-on');
-            if (!btn || !input) return;
-
-            btn.addEventListener('click', () => {
-                const show = input.type === 'password';
-                input.type = show ? 'text' : 'password';
-                btn.setAttribute('aria-pressed', String(show));
-                btn.setAttribute('aria-label', show ? 'Sembunyikan password' : 'Tampilkan password');
-                eyeOff.classList.toggle('hidden', show);
-                eyeOn.classList.toggle('hidden', !show);
-            });
-        })();
-    </script>
 @endsection

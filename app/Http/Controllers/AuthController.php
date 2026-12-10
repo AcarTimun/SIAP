@@ -47,7 +47,7 @@ class AuthController extends Controller
         Auth::login($user);
         $request->session()->regenerate();
 
-        return redirect()->intended(route('beranda'));
+        return redirect()->route($user->berandaRoute());
     }
 
     public function logout(Request $request): RedirectResponse

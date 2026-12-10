@@ -7,6 +7,12 @@
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
     --color-navy: #1E2786;
-    --color-navy-hover: #161E6B;
-    --color-soft-blue: #D6E4FF;
+    --color-navyHover: #161E6B;
+    --color-softBlue: #D6E4FF;
+    --color-softBlueLight: #EBF3FF;
+    --color-navBar: #A8ACB8;
+}
+
+[x-cloak] {
+    display: none !important;
 }
