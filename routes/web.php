@@ -4,6 +4,7 @@ use App\Http\Controllers\AbsensiController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BerandaController;
 use App\Http\Controllers\KaryawanController;
+use App\Http\Controllers\LaporanController;
 use App\Http\Controllers\PenjualanController;
 use App\Http\Controllers\ProdukController;
 use App\Http\Controllers\SesiLiveController;
@@ -65,9 +66,13 @@ Route::middleware('auth')->group(function () {
 
         Route::get('/penjualan', [PenjualanController::class, 'indexAdmin'])->name('penjualan');
         Route::get('/penjualan/detail/{sesi}/{user}', [PenjualanController::class, 'detailAdmin'])->name('penjualanDetail');
+
+        Route::get('/laporan', [LaporanController::class, 'getLaporan'])->name('laporan');
+        Route::get('/laporan/export', [LaporanController::class, 'exportLaporan'])->name('laporanExport');
     });
 
     Route::prefix('pemilik')->name('pemilik.')->middleware('role:pemilik_usaha')->group(function () {
         Route::get('/beranda', [BerandaController::class, 'pemilik'])->name('beranda');
+        Route::get('/laporan', [LaporanController::class, 'getLaporan'])->name('laporan');
     });
 });
